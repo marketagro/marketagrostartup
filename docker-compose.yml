@@ -1,0 +1,33 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: marketagro
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  server:
+    build: ./server
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/marketagro
+    depends_on:
+      - db
+    ports:
+      - "4000:4000"
+
+  web:
+    build: ./web
+    environment:
+      BACKEND_URL: http://server:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+
+volumes:
+  db_data:
